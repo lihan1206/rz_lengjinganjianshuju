@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>棱镜安检数据智能管控系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="./assets/app.css" rel="stylesheet">
+</head>
+<body>
+<div class="page-shell">
+    <section id="loginPage" class="login-screen">
+        <div class="login-panel">
+            <div class="login-brand">
+                <div class="brand-mark">P</div>
+                <div>
+                    <p class="brand-kicker">Prism Guard</p>
+                    <h1>棱镜安检数据智能管控系统</h1>
+                </div>
+            </div>
+            <p class="login-desc">透明透视安检数据，统一管控、审计留痕、智能分析。</p>
+            <form id="loginForm" class="login-form">
+                <label class="form-label">用户名</label>
+                <input id="username" class="form-control form-control-lg" placeholder="请输入用户名" autocomplete="username" value="admin">
+                <label class="form-label mt-3">密码</label>
+                <input id="password" type="password" class="form-control form-control-lg" placeholder="请输入密码" autocomplete="current-password" value="Admin@123456">
+                <button id="loginBtn" type="submit" class="btn btn-primary btn-lg w-100 mt-4">
+                    <span class="btn-text">登录系统</span>
+                    <span class="btn-spinner spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                </button>
+            </form>
+
+        </div>
+    </section>
+
+    <section id="appShell" class="app-shell d-none">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark small">P</div>
+                <div>
+                    <h2>棱镜安检数据智能管控系统</h2>
+                    
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-link active" data-tab="dashboardTab"><i class="bi bi-speedometer2"></i><span>数据看板</span></button>
+                <button class="nav-link" data-tab="recordsTab"><i class="bi bi-clipboard-data"></i><span>安检记录</span></button>
+                <button class="nav-link" data-tab="auditTab" id="auditNavBtn"><i class="bi bi-journal-text"></i><span>审计日志</span></button>
+                <button class="nav-link" data-tab="configTab" id="configNavBtn"><i class="bi bi-sliders"></i><span>系统设置</span></button>
+            </nav>
+            <div class="sidebar-footer">
+                <div id="currentUserCard" class="current-user"></div>
+                <button id="logoutBtn" class="btn btn-outline-light w-100">退出登录</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="topbar-subtitle">棱镜视角 · 全局透视 · 智能管控</p>
+                    <h1 class="topbar-title">安检数据运营中心</h1>
+                </div>
+                <div class="topbar-actions">
+                    <button id="refreshBtn" class="btn btn-light"><i class="bi bi-arrow-clockwise"></i> 刷新</button>
+                    <button id="exportBtn" class="btn btn-warning"><i class="bi bi-download"></i> 导出 Excel</button>
+                    <button id="addRecordBtn" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 新增记录</button>
+                </div>
+            </header>
+
+            <section id="dashboardTab" class="tab-panel active">
+                <div class="stats-grid">
+                    <article class="stat-card stat-primary"><span>总安检量</span><strong id="statTotal">-</strong><small>累计所有记录</small></article>
+                    <article class="stat-card stat-success"><span>通过数量</span><strong id="statPass">-</strong><small>放行记录</small></article>
+                    <article class="stat-card stat-danger"><span>失败数量</span><strong id="statFail">-</strong><small>异常拦截</small></article>
+                    <article class="stat-card stat-warning"><span>警告数量</span><strong id="statWarning">-</strong><small>人工复核</small></article>
+                </div>
+
+                <div class="row g-4 mt-1">
+                    <div class="col-12 col-xl-8">
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>最近 7 天安检趋势</h3>
+                                <span id="passRateBadge" class="badge rounded-pill text-bg-success">通过率 -</span>
+                            </div>
+                            <div id="trendChart" class="chart-box"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-xl-4">
+                        <div class="panel-card h-100">
+                            <div class="panel-head">
+                                <h3>结果分布</h3>
+                            </div>
+                            <div id="resultChart" class="chart-box compact"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>高频地点</h3>
+                            </div>
+                            <div id="locationChart" class="chart-box compact"></div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-lg-6">
+                        <div class="panel-card">
+                            <div class="panel-head">
+                                <h3>高频操作员</h3>
+                            </div>
+                            <div id="operatorChart" class="chart-box compact"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="recordsTab" class="tab-panel">
+                <div class="panel-card">
+                    <div class="panel-head align-items-start flex-column flex-md-row gap-3">
+                        <h3>安检记录查询</h3>
+                        <div class="filters-grid">
+                            <input id="filterPerson" class="form-control" placeholder="人员姓名">
+                            <input id="filterLocation" class="form-control" placeholder="检查地点">
+                            <input id="filterItemType" class="form-control" placeholder="物品类型">
+                            <select id="filterResult" class="form-select">
+                                <option value="">全部结果</option>
+                                <option value="PASS">通过</option>
+                                <option value="FAIL">失败</option>
+                                <option value="WARNING">警告</option>
+                            </select>
+                            <select id="filterOperator" class="form-select">
+                                <option value="">全部操作员</option>
+                            </select>
+                            <button id="searchBtn" class="btn btn-primary"><i class="bi bi-search"></i> 查询</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-hover align-middle data-table">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>人员姓名</th>
+                                <th>物品类型</th>
+                                <th>检查时间</th>
+                                <th>地点</th>
+                                <th>结果</th>
+                                <th>操作员</th>
+                                <th class="text-end">操作</th>
+                            </tr>
+                            </thead>
+                            <tbody id="recordsTbody">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+                        <div id="recordsMeta" class="text-secondary">-</div>
+                        <nav>
+                            <ul id="pagination" class="pagination mb-0"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </section>
+
+            <section id="auditTab" class="tab-panel">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h3>审计日志</h3>
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-hover align-middle data-table">
+                            <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>用户</th>
+                                <th>操作</th>
+                                <th>对象</th>
+                                <th>IP 地址</th>
+                                <th>时间</th>
+                            </tr>
+                            </thead>
+                            <tbody id="auditTbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-3">
+                        <div id="auditMeta" class="text-secondary">-</div>
+                        <nav>
+                            <ul id="auditPagination" class="pagination mb-0"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </section>
+
+            <section id="configTab" class="tab-panel">
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h3>系统设置</h3>
+                    </div>
+                    <div id="configList" class="config-list mt-3"></div>
+                </div>
+            </section>
+        </main>
+    </section>
+</div>
+
+<div class="modal fade" id="recordModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content modal-card">
+            <div class="modal-header border-0">
+                <h5 id="recordModalTitle" class="modal-title">新增安检记录</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <form id="recordForm" class="row g-3">
+                    <input type="hidden" id="recordId">
+                    <div class="col-md-6">
+                        <label class="form-label">人员姓名</label>
+                        <input id="personName" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">身份证号</label>
+                        <input id="idNumber" class="form-control" placeholder="可选">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">物品类型</label>
+                        <input id="itemType" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">检查时间</label>
+                        <input id="checkTime" type="datetime-local" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">检查地点</label>
+                        <input id="location" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">结果</label>
+                        <select id="result" class="form-select" required>
+                            <option value="PASS">通过</option>
+                            <option value="FAIL">失败</option>
+                            <option value="WARNING">警告</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">操作员</label>
+                        <select id="operatorId" class="form-select" required></select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">备注</label>
+                        <textarea id="remarks" class="form-control" rows="4" placeholder="请输入备注信息"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+                <button id="saveRecordBtn" type="button" class="btn btn-primary">保存记录</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content delete-card">
+            <div class="modal-header border-0">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <div class="delete-visual">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <p id="deleteText" class="delete-text">删除后无法恢复，请确认是否继续。</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">取消</button>
+                <button id="confirmDeleteBtn" type="button" class="btn btn-danger">确认删除</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="toast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div id="toastBody" class="toast-body">消息</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="关闭"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script src="./assets/app.js"></script>
+</body>
+</html>
+
